@@ -22,16 +22,53 @@ const headers = {
 };
 
 // ROUTE 1 - Retrieve and display livestock records
-// GET /
+app.get('/', async (req, res) => {
+    try {
+        const response = await axios.get(endpoint, {
+            headers,
+            params: {
+                properties: 'name,species,breed'
+            }
+        });
 
+        res.render('homepage', {
+            title: 'Livestock Registry',
+            data: response.data.results
+        });
+
+    } catch (error) {
+        console.error(error.response?.data || error.message);
+        res.status(500).send('Failed to retrieve livestock records.');
+    }
+});
 
 // ROUTE 2 - Display the livestock creation form
-// GET /update-cobj
-
+app.get('/update-cobj', (req, res) => {
+    res.render('updates', {
+        title: 'Update Custom Object Form | Integrating With HubSpot I Practicum'
+    });
+});
 
 // ROUTE 3 - Create a livestock record in HubSpot
-// POST /update-cobj
+app.post('/update-cobj', async (req, res) => {
+    const payload = {
+        properties: {
+            name: req.body.name,
+            species: req.body.species,
+            breed: req.body.breed
+        }
+    };
 
+    try {
+        await axios.post(endpoint, payload, { headers });
+
+        res.redirect('/');
+
+    } catch (error) {
+        console.error(error.response?.data || error.message);
+        res.status(500).send('Failed to create livestock record.');
+    }
+});
 
 // Start the local server
 const PORT = process.env.PORT || 3000;
